@@ -2,7 +2,13 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $ErrorActionPreference = 'Stop'
-$script:Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+if ($env:PSAUTO_EXE_ROOT) {
+    $script:Root = $env:PSAUTO_EXE_ROOT
+} elseif ([System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName -like '*.exe') {
+    $script:Root = Split-Path -Parent [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+} else {
+    $script:Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
 $script:ConfigPath = Join-Path $script:Root 'ps-auto-config.json'
 $script:LogPath = Join-Path $script:Root 'ps-auto-log.txt'
 $script:IsRunning = $false
